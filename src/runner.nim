@@ -1,6 +1,8 @@
 import std/[json, os, osproc, parseopt, parseutils, sequtils, strutils,
             terminal, unicode]
 
+from unittest_json import featuresJson
+
 proc writeHelp(exitCode: range[0..1]) =
   ## Writes the help message and quits with the given `exitCode`.
   const help = """
@@ -123,7 +125,7 @@ proc writeTopLevelErrorJson(path: string, message: string) =
   ## top-level message of `message`.
   var message = escapeJson(message)
   simplifyPaths message
-  let contents = """{"version": 2, "status": "error", "message": """ & message &
+  let contents = """{"features": """ & featuresJson & """, "status": "error", "message": """ & message &
                  """, "tests": []}"""
   writeFile(path, contents)
 
