@@ -19,7 +19,7 @@ type
     testCode: string
 
   ResultJson = ref object
-    version: int
+    features: JsonNode
     case status: JsonTestStatus
     of ERROR:
       message: string
@@ -35,7 +35,7 @@ type
     result: ResultJson
 
 const
-  specVersion = 2
+  featuresJson* = """{"tests": ["results_per_test"]}"""
 
 macro testWrapper*(name, body: untyped) =
   ## This is a wrapper of ``unittest.test`` to allow for the test code to be
@@ -57,7 +57,7 @@ proc newJsonOutputFormatter*(stream: Stream): JsonOutputFormatter =
     stream: stream,
     testErrors: @[],
     testStackTrace: "",
-    result: ResultJson(version: specVersion, status: PASS, tests: @[])
+    result: ResultJson(features: parseJson(featuresJson), status: PASS, tests: @[])
   )
 
 proc close*(formatter: JsonOutputFormatter) =
@@ -130,7 +130,7 @@ method testEnded(formatter: JsonOutputFormatter, testResult: TestResult) =
         status: FAIL,
         message: failureMsg & '\n' & errs
       )
-    formatter.result = ResultJson(version: specVersion,
+    formatter.result = ResultJson(features: parseJson(featuresJson),
                                   status: FAIL,
                                   tests: formatter.result.tests)
   jsonTestResult.testCode = formatter.testCode
